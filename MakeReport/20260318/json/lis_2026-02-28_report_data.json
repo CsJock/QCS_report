@@ -1,0 +1,1347 @@
+{
+  "sections": {
+    "s1_overview": {
+      "title": "1. 客戶使用價值與同級比較",
+      "components": [
+        {
+          "type": "value_summary",
+          "section_id": "s1_overview",
+          "title": "客戶使用價值 (極簡)",
+          "stats": [
+            {
+              "label": "年度人力節省(估)",
+              "value": "TWD 403,526"
+            },
+            {
+              "label": "重複憑證攔截(估)",
+              "value": "TWD 22,000"
+            },
+            {
+              "label": "企業卡交易金額",
+              "value": "TWD 226,579"
+            }
+          ],
+          "note": "估算基於台灣市場平均薪資與節省工時假設。"
+        },
+        {
+          "type": "benefit_block",
+          "section_id": "s1_overview",
+          "title": "系統轉型效益評估",
+          "subtitle": "依營運效率、風險合規與財務收益三大支柱保守估算",
+          "summary_cards": [
+            {
+              "label": "財務與避險總效益",
+              "value": "TWD 36,867",
+              "description": "含企業卡回饋 TWD 443、資金滯留 TWD 328、稅務防護 TWD 3,712、重複攔截 TWD 32,384"
+            },
+            {
+              "label": "釋放組織產能",
+              "value": "1,740.7 小時",
+              "description": "含錯誤率優化 0.0h、簽核加速 1674.3h、OCR 輸入 66.5h"
+            },
+            {
+              "label": "精準政策稽核",
+              "value": "0.0%",
+              "description": "針對 0 筆費用執行自動稽核，約節省 0.0 小時"
+            },
+            {
+              "label": "簽核動能趨勢",
+              "value": "效率優化中",
+              "description": "近期平均每單縮短 14.3 小時"
+            }
+          ],
+          "detail_rows": [
+            {
+              "label": "簽核動能趨勢紅利",
+              "value": "1,674.3 小時",
+              "description": "前兩月平均 62.7 小時，後兩月 48.4 小時，後兩月 117 張表單。"
+            },
+            {
+              "label": "AI-OCR 輸入節省",
+              "value": "66.5 小時",
+              "description": "以 2 分鐘/筆估算，總 1,994 筆費用項目。"
+            },
+            {
+              "label": "稅務合規防護",
+              "value": "TWD 3,712",
+              "description": "合格憑證金額 TWD 7,423,765，按 5% 稅率與 1% 疏失率估算。"
+            },
+            {
+              "label": "重複付款攔截",
+              "value": "TWD 32,384",
+              "description": "重複憑證 6 筆，以平均單筆費用估算。"
+            },
+            {
+              "label": "企業卡現金回饋",
+              "value": "TWD 443",
+              "description": "成功交易金額 TWD 221,732 x 0.2%。"
+            },
+            {
+              "label": "資金滯留利息",
+              "value": "TWD 328",
+              "description": "帳期 45 天，年利率 1.2%。"
+            }
+          ],
+          "assumptions": [
+            "業界常態退件率 10%，主管審核溝通成本 15 分鐘/件",
+            "OCR 2 分鐘/筆、政策稽核 3 分鐘/筆；僅計入已設定政策的費用項目",
+            "營業稅率 5%、人為疏失率 1%；企業卡回饋 0.2%、資金滯留 45 天 (年利率 1.2%)",
+            "合格憑證以電子發票與三聯式發票為主要抵扣標的"
+          ]
+        },
+        {
+          "type": "peer_compare",
+          "section_id": "s1_overview",
+          "title": "同級橫向對比 (比例指標)",
+          "tier": "S",
+          "tags": "核心客戶,高滲透率",
+          "table_data": {
+            "headers": [
+              "指標",
+              "本公司",
+              "同級平均(S)"
+            ],
+            "rows": [
+              [
+                "單據完備率",
+                "98.6%",
+                "87.1%"
+              ],
+              [
+                "有效憑證比例",
+                "74.3%",
+                "66.7%"
+              ],
+              [
+                "未提供憑證比例",
+                "1.4%",
+                "12.9%"
+              ],
+              [
+                "統編一致率",
+                "98.8%",
+                "90.7%"
+              ],
+              [
+                "未填統編比例",
+                "0.6%",
+                "0.8%"
+              ],
+              [
+                "重複憑證率",
+                "0.4%",
+                "1.5%"
+              ],
+              [
+                "駁回率",
+                "0.2%",
+                "0.5%"
+              ],
+              [
+                "抽單率",
+                "0.4%",
+                "0.2%"
+              ],
+              [
+                "超時卡關率",
+                "0.0%",
+                "1.1%"
+              ],
+              [
+                "交易成功率",
+                "86.3%",
+                "91.0%"
+              ],
+              [
+                "交易未報銷率",
+                "31.8%",
+                "25.8%"
+              ]
+            ]
+          },
+          "note": "同級分群依客戶分級模組計算，僅提供比例型指標橫向參考。"
+        }
+      ]
+    },
+    "s2_submission": {
+      "title": "2. 費用報銷趨勢分析",
+      "components": [
+        {
+          "type": "chart",
+          "section_id": "s2_submission",
+          "chart_id": "submitStatsChart",
+          "title": "每月費用狀態趨勢",
+          "description": "此圖表顯示每月提交報銷類與預付類表單的數量與人數，並以顏色區分最終「已核准」與「其他狀態」（如待簽核、駁回）的佔比。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "2025-03",
+                "2025-04",
+                "2025-05",
+                "2025-06",
+                "2025-07",
+                "2025-08",
+                "2025-09",
+                "2025-10",
+                "2025-11",
+                "2025-12",
+                "2026-01",
+                "2026-02"
+              ],
+              "datasets": [
+                {
+                  "label": "申請金額 (TWD)",
+                  "data": [
+                    311581.0,
+                    1286030.0,
+                    259800.0,
+                    396911.0,
+                    439475.0,
+                    384581.0,
+                    386605.0,
+                    301142.0,
+                    298797.0,
+                    1486133.0,
+                    2686203.0,
+                    223310.0
+                  ],
+                  "borderColor": "#ef7a00",
+                  "backgroundColor": "rgba(239, 122, 0, 0.1)",
+                  "yAxisID": "y1",
+                  "type": "line",
+                  "fill": true,
+                  "order": 0
+                },
+                {
+                  "label": "提單人數",
+                  "data": [
+                    15,
+                    17,
+                    17,
+                    17,
+                    19,
+                    17,
+                    19,
+                    14,
+                    19,
+                    21,
+                    16,
+                    17
+                  ],
+                  "borderColor": "#f5a623",
+                  "backgroundColor": "rgba(245, 166, 35, 0.1)",
+                  "yAxisID": "y",
+                  "type": "line",
+                  "fill": false,
+                  "order": 1
+                },
+                {
+                  "label": "已核准",
+                  "data": [
+                    97,
+                    86,
+                    78,
+                    109,
+                    95,
+                    118,
+                    115,
+                    66,
+                    59,
+                    113,
+                    52,
+                    93
+                  ],
+                  "backgroundColor": "#84C1FF",
+                  "yAxisID": "y",
+                  "stack": "Stack 0",
+                  "order": 2
+                },
+                {
+                  "label": "其他狀態",
+                  "data": [
+                    0,
+                    3,
+                    2,
+                    0,
+                    1,
+                    3,
+                    4,
+                    0,
+                    0,
+                    3,
+                    2,
+                    1
+                  ],
+                  "backgroundColor": "#9ca3af",
+                  "yAxisID": "y",
+                  "stack": "Stack 0",
+                  "order": 2
+                }
+              ]
+            },
+            "options": {
+              "scales": {
+                "y": {
+                  "beginAtZero": true,
+                  "title": {
+                    "display": true,
+                    "text": "人數 / 表單數"
+                  },
+                  "stacked": true
+                },
+                "x": {
+                  "stacked": true
+                },
+                "y1": {
+                  "type": "linear",
+                  "position": "right",
+                  "beginAtZero": true,
+                  "grid": {
+                    "drawOnChartArea": false
+                  },
+                  "title": {
+                    "display": true,
+                    "text": "金額 (TWD)"
+                  }
+                }
+              }
+            }
+          },
+          "insight_block": [
+            {
+              "text": "近三個月的總提交表單數平均為 88.0 張，過去 2025-03 至 2025-11 的平均為 92.9 張，與過去平均略有下降 5.3%。",
+              "change_type": "negative"
+            },
+            {
+              "text": "近三個月的總申請金額平均為 1,465,215.3 元，過去 2025-03 至 2025-11 的平均為 451,658.0 元，與過去平均顯著增長了 224.4%。",
+              "change_type": "positive"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "section_id": "s2_submission",
+          "chart_id": "formTypeChart",
+          "title": "每月各類表單提交數量",
+          "description": "此圖表呈現了報告期間內，每月各類表單的提交數量，可用於觀察主要表單的使用趨勢與分佈變化。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "2025-03",
+                "2025-04",
+                "2025-05",
+                "2025-06",
+                "2025-07",
+                "2025-08",
+                "2025-09",
+                "2025-10",
+                "2025-11",
+                "2025-12",
+                "2026-01",
+                "2026-02"
+              ],
+              "datasets": [
+                {
+                  "label": "費用報銷單",
+                  "data": [
+                    93,
+                    86,
+                    79,
+                    107,
+                    90,
+                    114,
+                    116,
+                    64,
+                    55,
+                    114,
+                    50,
+                    89
+                  ],
+                  "backgroundColor": "#ef7a00"
+                },
+                {
+                  "label": "費用申請單",
+                  "data": [
+                    12,
+                    5,
+                    9,
+                    9,
+                    4,
+                    8,
+                    4,
+                    0,
+                    6,
+                    4,
+                    0,
+                    0
+                  ],
+                  "backgroundColor": "#1976d2"
+                },
+                {
+                  "label": "預算申請單",
+                  "data": [
+                    11,
+                    12,
+                    7,
+                    2,
+                    9,
+                    8,
+                    1,
+                    0,
+                    2,
+                    10,
+                    40,
+                    5
+                  ],
+                  "backgroundColor": "#43a047"
+                },
+                {
+                  "label": "預先付款單",
+                  "data": [
+                    4,
+                    3,
+                    1,
+                    2,
+                    6,
+                    7,
+                    3,
+                    2,
+                    4,
+                    2,
+                    4,
+                    5
+                  ],
+                  "backgroundColor": "#f44336"
+                },
+                {
+                  "label": "預先付款報銷單",
+                  "data": [
+                    4,
+                    1,
+                    2,
+                    1,
+                    3,
+                    5,
+                    5,
+                    2,
+                    2,
+                    3,
+                    3,
+                    3
+                  ],
+                  "backgroundColor": "#7e57c2"
+                },
+                {
+                  "label": "卡片申請單",
+                  "data": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    1,
+                    3,
+                    0
+                  ],
+                  "backgroundColor": "#009688"
+                }
+              ]
+            },
+            "options": {
+              "scales": {
+                "y": {
+                  "stacked": true
+                },
+                "x": {
+                  "stacked": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "s3_controls": {
+      "title": "3. 內部控制健康度儀表板",
+      "components": [
+        {
+          "type": "chart",
+          "section_id": "s3_controls",
+          "chart_id": "approvalHealthChart",
+          "title": "簽核流程健康度 (依實際表單分析)",
+          "description": "看每張表單實際有幾個簽核關卡：1–2 關算精簡、3–4 關算標準、5 關以上算複雜，分三桶把表單數量加總，讓大家一眼判斷流程是否太多或太少。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "精簡 (1-2 關)",
+                "標準 (3-4 關)",
+                "複雜 (5+ 關)"
+              ],
+              "datasets": [
+                {
+                  "label": "表單數量",
+                  "data": [
+                    1704,
+                    6,
+                    0
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "plugins": {
+                "legend": {
+                  "display": false
+                }
+              },
+              "scales": {
+                "x": {
+                  "grid": {
+                    "display": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "dual_chart_block",
+          "section_id": "s3_controls",
+          "charts": [
+            {
+              "chart_id": "policyCoverageChart",
+              "title": "費用政策覆蓋率",
+              "description": "先列出本期真的用到的費用種類，再和「費用政策設定」裡列出的種類比對，顯示其政策實際執行狀況。",
+              "chart_config": {
+                "type": "doughnut",
+                "data": {
+                  "labels": [
+                    "已覆蓋",
+                    "未覆蓋"
+                  ],
+                  "datasets": [
+                    {
+                      "data": [
+                        0,
+                        43
+                      ],
+                      "backgroundColor": [
+                        "#ef7a00",
+                        "#425563"
+                      ]
+                    }
+                  ]
+                },
+                "options": {
+                  "plugins": {
+                    "title": {
+                      "display": true,
+                      "text": "0%",
+                      "font": {
+                        "size": 24
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "chart_id": "customFieldCoverageChart",
+              "title": "自訂欄位覆蓋率",
+              "description": "同樣抓本期用到的費用種類，對照自訂欄位（位置=費用項目）有設定的種類；有欄位=已設定，沒有=未設定，顯示設定率。",
+              "chart_config": {
+                "type": "doughnut",
+                "data": {
+                  "labels": [
+                    "已設定",
+                    "未設定"
+                  ],
+                  "datasets": [
+                    {
+                      "data": [
+                        1,
+                        42
+                      ],
+                      "backgroundColor": [
+                        "#f5a623",
+                        "#425563"
+                      ]
+                    }
+                  ]
+                },
+                "options": {
+                  "plugins": {
+                    "title": {
+                      "display": true,
+                      "text": "2%",
+                      "font": {
+                        "size": 24
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "stat_block",
+          "section_id": "s3_controls",
+          "title": "財務註記覆蓋率 (付款/入帳/傳票)",
+          "stats": [
+            {
+              "label": "已付款標記",
+              "value": "92.7%",
+              "description": "1020/1100 張表單有完成付款"
+            },
+            {
+              "label": "已入帳註記",
+              "value": "89.5%",
+              "description": "985/1100 張表單標記已入帳"
+            },
+            {
+              "label": "傳票編號",
+              "value": "89.6%",
+              "description": "986/1100 張表單有傳票編號"
+            }
+          ]
+        }
+      ]
+    },
+    "s3_efficiency": {
+      "title": "4. 簽核流程效率分析",
+      "components": [
+        {
+          "type": "chart",
+          "section_id": "s3_efficiency",
+          "chart_id": "processingTimeChart",
+          "title": "平均簽核時長趨勢 (工作小時)",
+          "description": "簽核時長是衡量內部流程效率的關鍵指標。本圖表追蹤每月從表單送出到最終核准的平均歷時。",
+          "chart_config": {
+            "type": "line",
+            "data": {
+              "labels": [
+                "2025-03",
+                "2025-04",
+                "2025-05",
+                "2025-06",
+                "2025-07",
+                "2025-08",
+                "2025-09",
+                "2025-10",
+                "2025-11",
+                "2025-12",
+                "2026-01",
+                "2026-02"
+              ],
+              "datasets": [
+                {
+                  "label": "平均處理時間 (工作小時)",
+                  "data": [
+                    56.1,
+                    69.39,
+                    106.61,
+                    52.28,
+                    65.02,
+                    61.87,
+                    70.32,
+                    83.22,
+                    145.73,
+                    67.15,
+                    67.61,
+                    35.92
+                  ],
+                  "borderColor": "#ef7a00",
+                  "backgroundColor": "rgba(239, 122, 0, 0.1)",
+                  "fill": true,
+                  "tension": 0.3
+                }
+              ]
+            },
+            "options": {
+              "plugins": {
+                "legend": {
+                  "display": false
+                }
+              }
+            }
+          },
+          "insight_block": [
+            {
+              "text": "近三個月的平均簽核時長平均為 56.9 小時，過去 2025-03 至 2025-11 的平均為 78.9 小時，與過去平均顯著下降了 27.9%。",
+              "change_type": "positive"
+            }
+          ]
+        },
+        {
+          "type": "stat_block",
+          "section_id": "s3_efficiency",
+          "stats": [
+            {
+              "label": "每張表單平均費用項目數",
+              "value": "1.93 項"
+            },
+            {
+              "label": "平均簽核關卡數",
+              "value": "1.23 關"
+            },
+            {
+              "label": "平均每項每關歷時(小時)",
+              "value": "29.87",
+              "description": "反映排除數量與複雜度後，單一簽核動作的基礎效率",
+              "percentile": 45.294117647058826,
+              "percentile_label": "勝過同級客戶百分比"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "section_id": "s3_efficiency",
+          "table_id": "departmentEfficiencyTable",
+          "title": "主要部門簽核效率觀察",
+          "description": "此表格列出送單量最高的五個部門及其平均簽核時長，有助於識別特定部門的流程瓶頸。",
+          "table_data": {
+            "headers": [
+              "費用歸屬部門",
+              "表單數",
+              "送單佔比",
+              "平均簽核時間(小時)"
+            ],
+            "rows": [
+              [
+                "後勤營運部",
+                327,
+                "19.1%",
+                58.55
+              ],
+              [
+                "影響力製造部",
+                304,
+                "17.8%",
+                46.95
+              ],
+              [
+                "國小教材-新科學探險隊製作",
+                242,
+                "14.2%",
+                82.37
+              ],
+              [
+                "教材研發部",
+                207,
+                "12.1%",
+                97.88
+              ],
+              [
+                "科普-美光chipcamp",
+                64,
+                "3.7%",
+                58.4
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "s4_compliance": {
+      "title": "5. 憑證品質與合規性分析",
+      "components": [
+        {
+          "type": "stat_block",
+          "section_id": "s4_compliance",
+          "title": "憑證覆蓋率",
+          "stats": [
+            {
+              "label": "總費用項目數",
+              "value": "3,135"
+            },
+            {
+              "label": "單據完備率",
+              "value": "98.6%",
+              "description": "將其他附件視為有效（關鍵指標）",
+              "peer_value": "87.1%"
+            },
+            {
+              "label": "有效憑證比例",
+              "value": "74.3%",
+              "description": "不含其他附件",
+              "peer_value": "66.7%"
+            }
+          ]
+        },
+        {
+          "type": "extra_stats",
+          "section_id": "s4_compliance",
+          "title": "憑證補充指標",
+          "stats": [
+            {
+              "label": "年度報銷憑證數量",
+              "value": "3,092",
+              "description": "報告期間內有上傳憑證的費用項目總數。"
+            },
+            {
+              "label": "沒統編的實際張數",
+              "value": "8",
+              "description": "必填統編的憑證中未填買方統編的筆數。"
+            }
+          ]
+        },
+        {
+          "type": "stat_block",
+          "section_id": "s4_compliance",
+          "title": "合規提醒",
+          "stats": [
+            {
+              "label": "公司統編填寫比例",
+              "value": "98.8%",
+              "description": "需填統編的憑證中，買方統編與公司統編 42074741 一致比例。",
+              "peer_value": "90.7%"
+            },
+            {
+              "label": "重複憑證提報比例",
+              "value": "0.4%",
+              "description": "偵測到 11 筆重複憑證",
+              "peer_value": "1.5%"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "section_id": "s4_compliance",
+          "chart_id": "voucherTrendChart",
+          "title": "憑證與合規指標月度趨勢",
+          "description": "追蹤單據完備率、憑證有效率、統編一致率與重複憑證比例的月度變化，快速辨識品質波動。",
+          "chart_config": {
+            "type": "line",
+            "data": {
+              "labels": [
+                "2025-03",
+                "2025-04",
+                "2025-05",
+                "2025-06",
+                "2025-07",
+                "2025-08",
+                "2025-09",
+                "2025-10",
+                "2025-11",
+                "2025-12",
+                "2026-01",
+                "2026-02"
+              ],
+              "datasets": [
+                {
+                  "label": "有效憑證比例",
+                  "data": [
+                    75.2,
+                    66.7,
+                    75.2,
+                    75.4,
+                    80.5,
+                    80.4,
+                    74.7,
+                    72.4,
+                    81.1,
+                    58.7,
+                    84.8,
+                    71.9
+                  ],
+                  "borderColor": "#ef7a00",
+                  "backgroundColor": "#ef7a00",
+                  "fill": false
+                },
+                {
+                  "label": "單據完備率",
+                  "data": [
+                    98.3,
+                    98.6,
+                    100.0,
+                    100.0,
+                    100.0,
+                    98.7,
+                    100.0,
+                    100.0,
+                    99.1,
+                    100.0,
+                    98.1,
+                    98.7
+                  ],
+                  "borderColor": "#425563",
+                  "backgroundColor": "#425563",
+                  "fill": false
+                },
+                {
+                  "label": "統編一致率",
+                  "data": [
+                    100.0,
+                    96.7,
+                    98.4,
+                    98.8,
+                    100.0,
+                    96.1,
+                    98.9,
+                    100.0,
+                    100.0,
+                    100.0,
+                    100.0,
+                    100.0
+                  ],
+                  "borderColor": "#84C1FF",
+                  "backgroundColor": "#84C1FF",
+                  "fill": false
+                },
+                {
+                  "label": "重複憑證率",
+                  "data": [
+                    0.0,
+                    0.7,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.9,
+                    0.5,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "borderColor": "#f06c3a",
+                  "backgroundColor": "#f06c3a",
+                  "fill": false
+                }
+              ]
+            },
+            "options": {
+              "scales": {
+                "y": {
+                  "beginAtZero": true,
+                  "max": 100
+                }
+              },
+              "plugins": {
+                "legend": {
+                  "position": "bottom"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "chart",
+          "section_id": "s4_compliance",
+          "chart_id": "receiptPieChart",
+          "title": "憑證種類分佈",
+          "description": "此圖表展示了最常見的憑證類型，幫助您了解主要的費用發生場景，共上傳3,370筆憑證資料。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "電子發票",
+                "其他附件",
+                "高鐵票證",
+                "計程車票證",
+                "免用統一發票收據",
+                "郵局購買票品證明單",
+                "台鐵票證",
+                "其他"
+              ],
+              "datasets": [
+                {
+                  "label": "憑證筆數",
+                  "data": [
+                    1268,
+                    882,
+                    265,
+                    216,
+                    212,
+                    184,
+                    76,
+                    267
+                  ],
+                  "backgroundColor": "#425563"
+                }
+              ]
+            },
+            "options": {
+              "indexAxis": "y",
+              "plugins": {
+                "legend": {
+                  "display": false
+                }
+              }
+            }
+          },
+          "peer_compare": [
+            {
+              "label": "未提供憑證比例",
+              "company": "1.4%",
+              "peer": "12.9%"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "section_id": "s4_compliance",
+          "chart_id": "issueRateChart",
+          "title": "表單異常狀態分析（超時卡關率趨勢）",
+          "description": "以當月送單作為分母，駁回率/抽單率採截至當月底曾發生該狀態之表單占比；超時卡關率以月底最新狀態計算（平均門檻為15.8天，取自該公司平均簽核時長）。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "2025-03",
+                "2025-04",
+                "2025-05",
+                "2025-06",
+                "2025-07",
+                "2025-08",
+                "2025-09",
+                "2025-10",
+                "2025-11",
+                "2025-12",
+                "2026-01",
+                "2026-02"
+              ],
+              "datasets": [
+                {
+                  "label": "駁回率",
+                  "data": [
+                    4.0,
+                    0.9,
+                    6.1,
+                    1.7,
+                    2.7,
+                    4.9,
+                    4.7,
+                    2.9,
+                    8.7,
+                    3.0,
+                    6.0,
+                    4.9
+                  ],
+                  "backgroundColor": "#f06c3a"
+                },
+                {
+                  "label": "抽單率",
+                  "data": [
+                    8.1,
+                    8.4,
+                    9.2,
+                    9.9,
+                    7.1,
+                    9.8,
+                    8.5,
+                    7.4,
+                    14.5,
+                    13.4,
+                    14.0,
+                    13.7
+                  ],
+                  "backgroundColor": "#ffc833"
+                },
+                {
+                  "label": "超時卡關率",
+                  "data": [
+                    3.2,
+                    1.9,
+                    2.0,
+                    0.8,
+                    2.7,
+                    0.7,
+                    1.6,
+                    7.4,
+                    1.4,
+                    3.7,
+                    1.0,
+                    1.0
+                  ],
+                  "backgroundColor": "#374151"
+                }
+              ]
+            },
+            "options": {
+              "scales": {
+                "y": {
+                  "ticks": {
+                    "format": "percentage"
+                  }
+                }
+              }
+            }
+          },
+          "insight_block": [
+            {
+              "text": "近三個月的超時卡關率平均為 1.9 %，過去 2025-03 至 2025-11 的平均為 2.4 %，與過去平均顯著下降了 21.2%。",
+              "change_type": "positive"
+            }
+          ],
+          "peer_compare": [
+            {
+              "label": "超時卡關率",
+              "company": "0.0%",
+              "peer": "1.1%"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "section_id": "s4_compliance",
+          "chart_id": "pendingAgeSnapshotChart",
+          "title": "上月待簽核分布",
+          "description": "2026-02 月底仍待簽核的件數分佈（0-7 / 8-14 / 15-30 / >30 天）。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "0-7天",
+                "8-14天",
+                "15-30天",
+                ">30天"
+              ],
+              "datasets": [
+                {
+                  "label": "待簽核件數",
+                  "data": [
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "backgroundColor": [
+                    "#dbeafe",
+                    "#93c5fd",
+                    "#3b82f6",
+                    "#1d4ed8"
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "indexAxis": "y",
+              "plugins": {
+                "legend": {
+                  "display": false
+                }
+              },
+              "scales": {
+                "x": {
+                  "beginAtZero": true,
+                  "ticks": {
+                    "precision": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "s5_card_usage": {
+      "title": "6. COMMEET 數位企業卡交易分析",
+      "components": [
+        {
+          "type": "stat_block",
+          "section_id": "s5_card_usage",
+          "stats": [
+            {
+              "label": "總交易筆數",
+              "value": "102"
+            },
+            {
+              "label": "總交易金額",
+              "value": "TWD 221,732"
+            },
+            {
+              "label": "總持卡人數",
+              "value": "6"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "section_id": "s5_card_usage",
+          "chart_id": "txnStatusChart",
+          "title": "交易報銷狀態分佈",
+          "description": "此圖表分析所有企業卡交易的後續報銷狀態，高『已核准』比例代表費用能快速合規地完成報銷流程；『未申請』則可能包含個人消費或延遲報銷的項目。",
+          "chart_config": {
+            "type": "doughnut",
+            "data": {
+              "labels": [
+                "已核准",
+                "未申請"
+              ],
+              "datasets": [
+                {
+                  "data": [
+                    71,
+                    31
+                  ],
+                  "backgroundColor": [
+                    "#84C1FF",
+                    "#9ca3af"
+                  ]
+                }
+              ]
+            }
+          },
+          "peer_compare": [
+            {
+              "label": "交易成功率",
+              "company": "86.3%",
+              "peer": "91.0%"
+            },
+            {
+              "label": "交易未報銷率率",
+              "company": "31.8%",
+              "peer": "25.8%"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "section_id": "s5_card_usage",
+          "chart_id": "txnMonthlyChart",
+          "title": "每月企業卡交易趨勢",
+          "description": "透過交易量與金額的月度趨勢，評估企業卡的使用活躍度與主要消費週期。",
+          "chart_config": {
+            "type": "bar",
+            "data": {
+              "labels": [
+                "2025-03",
+                "2025-04",
+                "2025-05",
+                "2025-06",
+                "2025-07",
+                "2025-08",
+                "2025-09",
+                "2025-10",
+                "2025-11",
+                "2025-12",
+                "2026-01",
+                "2026-02"
+              ],
+              "datasets": [
+                {
+                  "label": "交易金額 (TWD)",
+                  "data": [
+                    32041.0,
+                    4779.0,
+                    4444.0,
+                    7457.0,
+                    16609.0,
+                    15785.0,
+                    35830.0,
+                    6956.0,
+                    5604.0,
+                    9268.0,
+                    56160.0,
+                    26798.0
+                  ],
+                  "borderColor": "#ef7a00",
+                  "yAxisID": "y1",
+                  "type": "line"
+                },
+                {
+                  "label": "交易筆數",
+                  "data": [
+                    9,
+                    4,
+                    6,
+                    10,
+                    23,
+                    10,
+                    10,
+                    4,
+                    5,
+                    5,
+                    10,
+                    6
+                  ],
+                  "backgroundColor": "#425563",
+                  "yAxisID": "y"
+                }
+              ]
+            },
+            "options": {
+              "scales": {
+                "y": {
+                  "beginAtZero": true,
+                  "title": {
+                    "display": true,
+                    "text": "筆數"
+                  }
+                },
+                "y1": {
+                  "type": "linear",
+                  "position": "right",
+                  "beginAtZero": true,
+                  "grid": {
+                    "drawOnChartArea": false
+                  },
+                  "title": {
+                    "display": true,
+                    "text": "金額 (TWD)"
+                  }
+                }
+              }
+            }
+          },
+          "insight_block": [
+            {
+              "text": "近三個月的企業卡月交易金額平均為 30,742.2 元，過去 2025-03 至 2025-11 的平均為 14,389.4 元，與過去平均顯著增長了 113.6%。",
+              "change_type": "positive"
+            }
+          ]
+        },
+        {
+          "type": "stat_block",
+          "section_id": "s5_card_usage",
+          "title": "合規性提醒",
+          "stats": [
+            {
+              "label": "阻擋非合規交易",
+              "value": "17 筆",
+              "description": "共處理 124 筆交易，未成功/被拒 13.7%"
+            }
+          ]
+        }
+      ]
+    },
+    "s6_summary": {
+      "title": "7. 總結與行動建議",
+      "components": [
+        {
+          "type": "summary_list",
+          "section_id": "s6_summary",
+          "summary_data": [
+            {
+              "title": "整體支出概況",
+              "value": "TWD 14,958,282",
+              "observation": "本期共處理 1,710 張表單。",
+              "suggestion": "建議持續透過部門預算功能監控支出，確保費用與營運目標一致。"
+            },
+            {
+              "title": "簽核流程效率",
+              "value": "70.8 小時",
+              "observation": "從送出申請到最終核准的平均歷時。",
+              "suggestion": "流程效率良好，請保持。"
+            },
+            {
+              "title": "憑證合規比例",
+              "value": "74.3%",
+              "observation": "符合稅法定義之有效憑證（不含其他附件）比例。",
+              "suggestion": "有效憑證比例有提升空間，建議加強員工宣導使用手機 App 拍照上傳。"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

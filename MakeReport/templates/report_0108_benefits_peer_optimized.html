@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ company_id }} COMMEET 系統使用成效分析</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-autocolors"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- 定義企業色 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            corporate: {
+              main: '#425563',    // 深岩灰 (主色)
+              accent: '#ef7a00',  // 活力橘 (強調色)
+              bg: '#F4F7F9',      // 冷灰白 (背景)
+              light: '#E2E8F0',   // 邊框灰
+              success: '#10B981', // 成功綠 (輔助)
+              danger: '#EF4444',  // 警示紅 (輔助)
+              info: '#007bb6'     // 資訊藍 (輔助)
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(66, 85, 99, 0.08)',
+            'card': '0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1)',
+            'glow': '0 0 15px rgba(239, 122, 0, 0.15)'
+          },
+          animation: {
+            'fade-in-down': 'fadeInDown 0.3s ease-out'
+          },
+          keyframes: {
+            fadeInDown: {
+                '0%': { opacity: '0', transform: 'translateY(-10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; }
+    .chart-container { position: relative; width: 100%; height: 350px; width: 100%; margin: auto; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    /* 自訂進度條動畫 */
+    .progress-bar { transition: width 1s ease-in-out; }
+    #s6_summary .summary-suggestion a {
+        color: #EF7A00;
+        text-decoration: underline;
+    }
+    #s6_summary .summary-suggestion a:hover {
+        color: #ea580c;
+    }
+    /* 隱藏列印時的元素 */
+    @media print {
+        .no-print { display: none !important; }
+        body { background-color: white; }
+        .shadow-soft { box-shadow: none; border: 1px solid #eee; }
+    }
+  </style>
+</head>
+<body class="bg-corporate-bg text-corporate-main tracking-wide leading-relaxed selection:bg-corporate-accent selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <nav class="bg-white sticky top-0 z-50 shadow-sm border-b border-gray-100/50 backdrop-blur-md bg-white/90">
+    <div class="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+      <div class="font-bold text-xl flex items-center gap-2">
+        <img src="https://i0.wp.com/go.commeet.co/wp-content/uploads/2021/04/logo_commeet.png?w=828&ssl=1" alt="COMMEET Logo" class="h-8">
+        <span  class="text-gray-400 font-normal text-sm">| 系統使用成效報告</span>
+      </div>
+      <div class="hidden md:flex text-sm text-gray-500">
+        統計期間：{{ start_date }} ~ {{ end_date }}
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mx-auto p-4 md:p-8 max-w-6xl space-y-8">
+    
+    <!-- Header 區域 -->
+    <header class="text-center py-8 md:py-12">
+      <div class="inline-block px-3 py-1 bg-blue-50 text-corporate-info rounded-full text-xs font-semibold tracking-wider mb-3">系統使用成效報告</div>
+      <h1 class="text-3xl md:text-5xl font-bold text-corporate-main mb-4">{{ company_id }}</h1>
+      <p class="text-lg text-gray-500 max-w-2xl mx-auto">展現流程效率提升與使用價值成長的正向成效</p>
+    </header>
+
+    <!-- 快速導覽 (Pills) -->
+    <section class="no-print">
+        <div class="bg-white p-4 rounded-2xl shadow-soft flex flex-wrap justify-center gap-3">
+            <a href="#s1_overview" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">1. 價值概覽</a>
+            <a href="#s2_submission" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">2. 費用趨勢</a>
+            <a href="#s3_controls" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">3. 內控儀表</a>
+            <a href="#s3_efficiency" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">4. 簽核效率</a>
+            <a href="#s4_compliance" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">5. 憑證合規</a>
+            <a href="#s5_card_usage" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">6. 企業卡</a>
+            <a href="#s6_summary" class="px-4 py-2 rounded-lg bg-gray-50 hover:bg-corporate-accent hover:text-white transition-all text-sm font-medium text-gray-600">7. 總結建議</a>
+        </div>
+    </section>
+
+    <!-- 1. 客戶使用價值與同級比較 (Hero Section) -->
+    <section id="s1_overview" class="scroll-mt-24">
+        {% set overview_section = sections.get('s1_overview') %}
+        {% set overview = namespace(value=None, peer=None, benefits=None) %}
+        {% if overview_section and overview_section.components %}
+          {% for component in overview_section.components %}
+            {% if component.type == 'value_summary' %}
+              {% set overview.value = component %}
+            {% elif component.type == 'peer_compare' %}
+              {% set overview.peer = component %}
+            {% elif component.type == 'benefit_block' %}
+              {% set overview.benefits = component %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <div class="flex items-center mb-6">
+            <div class="w-1.5 h-8 bg-corporate-accent rounded-full mr-3"></div>
+            <h2 class="text-2xl font-bold text-corporate-main">1. 客戶使用價值與同級比較</h2>
+        </div>
+        <p class="text-sm text-gray-500 mb-6">
+            本段統整節省人力、風險控管與企業卡使用的整體成效，並提供與同級客戶的比例型指標對照，協助快速理解費用治理成熟度。
+        </p>
+
+        <!-- 價值卡片組 (Scorecards) -->
+        {% if overview.value and overview.value.stats|length >= 3 and not overview.benefits %}
+        {% set cost_stat = overview.value.stats[0] %}
+        {% set risk_stat = overview.value.stats[1] %}
+        {% set spend_stat = overview.value.stats[2] %}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Card 1 -->
+            <div class="bg-white p-6 rounded-2xl shadow-soft border-t-4 border-green-500 hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-green-50 rounded-xl text-green-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">COST SAVING</span>
+                </div>
+                <p class="text-sm text-gray-500 font-medium">{{ cost_stat.label }}</p>
+                <h3 class="text-3xl font-bold text-corporate-main mt-1">{{ cost_stat.value }}</h3>
+                <p class="text-xs text-gray-400 mt-2">基於自動化流程取代人工工時估算</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white p-6 rounded-2xl shadow-soft border-t-4 border-corporate-accent hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-orange-50 rounded-xl text-corporate-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <span class="bg-orange-100 text-corporate-accent text-xs px-2 py-1 rounded-full font-bold">RISK CONTROL</span>
+                </div>
+                <p class="text-sm text-gray-500 font-medium">{{ risk_stat.label }}</p>
+                <h3 class="text-3xl font-bold text-corporate-main mt-1">{{ risk_stat.value }}</h3>
+                <p class="text-xs text-gray-400 mt-2">避免重複報銷之潛在損失</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white p-6 rounded-2xl shadow-soft border-t-4 border-corporate-info hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-blue-50 rounded-xl text-corporate-info">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    </div>
+                    <span class="bg-blue-100 text-corporate-info text-xs px-2 py-1 rounded-full font-bold">SPEND</span>
+                </div>
+                <p class="text-sm text-gray-500 font-medium">{{ spend_stat.label }}</p>
+                <h3 class="text-3xl font-bold text-corporate-main mt-1">{{ spend_stat.value }}</h3>
+                <p class="text-xs text-gray-400 mt-2">總金額: {{ spend_stat.value }} (數位化支付)</p>
+            </div>
+        </div>
+        {% if overview.value.note %}
+        <p class="text-xs text-gray-400 mb-6">{{ overview.value.note }}</p>
+        {% endif %}
+        {% endif %}
+
+        <!-- 橫向對比表格 (分組 + 語意強化) -->
+        {% if overview.peer %}
+        {% set lower_is_better = [
+          '未提供憑證比例',
+          '未填統編比例',
+          '重複憑證率',
+          '駁回率',
+          '抽單率',
+          '超時卡關率',
+          '待簽核卡關率',
+          '卡關率',
+          '交易未報銷率'
+        ] %}
+        {% set has_effective_receipt = namespace(value=false) %}
+        {% for row in overview.peer.table_data.rows %}
+          {% if '有效憑證比例' in (row[0]|string) or '單據完備率' in (row[0]|string) %}
+            {% set has_effective_receipt.value = true %}
+          {% endif %}
+        {% endfor %}
+        {% set filtered_peer_rows = namespace(items=[]) %}
+        {% for row in overview.peer.table_data.rows %}
+          {% set metric_name = row[0]|string %}
+          {% if not (has_effective_receipt.value and '未提供憑證比例' in metric_name) %}
+            {% set filtered_peer_rows.items = filtered_peer_rows.items + [row] %}
+          {% endif %}
+        {% endfor %}
+        {% set peer_groups = namespace(compliance=[], efficiency=[], governance=[]) %}
+        {% for row in filtered_peer_rows.items %}
+          {% set metric_name = row[0]|string %}
+          {% if '憑證' in metric_name or '統編' in metric_name or '重複' in metric_name or '單據完備率' in metric_name %}
+            {% set peer_groups.compliance = peer_groups.compliance + [row] %}
+          {% elif '簽核' in metric_name or '駁回' in metric_name or '卡關' in metric_name or '抽單' in metric_name %}
+            {% set peer_groups.efficiency = peer_groups.efficiency + [row] %}
+          {% elif '報銷' in metric_name or '交易' in metric_name or '費用' in metric_name %}
+            {% set peer_groups.governance = peer_groups.governance + [row] %}
+          {% else %}
+            {% set peer_groups.governance = peer_groups.governance + [row] %}
+          {% endif %}
+        {% endfor %}
+        {% set ordered_groups = [
+          {'name': '合規品質', 'desc': '憑證完整性與重複風險', 'rows': peer_groups.compliance},
+          {'name': '流程效率', 'desc': '簽核與卡關效率', 'rows': peer_groups.efficiency},
+          {'name': '費用治理', 'desc': '報銷與交易管理', 'rows': peer_groups.governance}
+        ] %}
+        {% set preview_rows = namespace(items=[]) %}
+        {% for group in ordered_groups %}
+          {% if group.rows|length > 0 %}
+            {% set preview_rows.items = preview_rows.items + [{'category': group.name, 'desc': group.desc, 'row': group.rows[0]}] %}
+          {% endif %}
+        {% endfor %}
+        <div class="bg-white rounded-2xl shadow-soft overflow-hidden">
+            <div class="p-6 border-b border-gray-100 bg-gray-50/50">
+                <div class="flex flex-wrap justify-between items-start gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-corporate-main flex items-center gap-2">
+                            <svg class="w-5 h-5 text-corporate-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            同級橫向對比
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">每組先顯示 1 個代表指標，完整明細可下拉檢視</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-green-50 text-green-700"><span class="w-2 h-2 rounded-full bg-green-500"></span>優於同級</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-red-50 text-red-700"><span class="w-2 h-2 rounded-full bg-red-400"></span>低於同級</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-gray-100 text-gray-600"><span class="w-2 h-2 rounded-full bg-gray-400"></span>持平/資料不足</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100">
+                        <tr>
+                            <th class="px-6 py-4 font-semibold tracking-wider">類別</th>
+                            <th class="px-6 py-4 font-semibold tracking-wider">關鍵指標</th>
+                            <th class="px-6 py-4 font-semibold tracking-wider text-corporate-accent">本公司</th>
+                            <th class="px-6 py-4 font-semibold tracking-wider">同級平均</th>
+                            <th class="px-6 py-4 font-semibold tracking-wider w-2/5">差異解讀（pp）</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for preview in preview_rows.items[:4] %}
+                        {% set row = preview.row %}
+                        {% set metric = row[0] %}
+                        {% set company_raw = row[1]|string %}
+                        {% set peer_raw = row[2]|string %}
+                        {% set company_lower = company_raw|lower %}
+                        {% set peer_lower = peer_raw|lower %}
+                        {% set company_is_na = company_lower in ['n/a', 'na', 'nan', ''] %}
+                        {% set peer_is_na = peer_lower in ['n/a', 'na', 'nan', ''] %}
+                        {% set display_company = '-' if company_is_na else company_raw %}
+                        {% set display_peer = '-' if peer_is_na else peer_raw %}
+                        {% set company_value = (company_raw|replace('%','')|float) if not company_is_na else none %}
+                        {% set peer_value = (peer_raw|replace('%','')|float) if not peer_is_na else none %}
+                        {% if company_value is not none and peer_value is not none %}
+                          {% set diff_value = company_value - peer_value %}
+                          {% set diff_pp = (diff_value|abs)|round(1) %}
+                        {% else %}
+                          {% set diff_value = none %}
+                          {% set diff_pp = 0 %}
+                        {% endif %}
+                        {% set is_lower_better = metric in lower_is_better %}
+                        {% set is_good = diff_value is not none and ((diff_value >= 0 and not is_lower_better) or (diff_value <= 0 and is_lower_better)) %}
+                        {% set is_flat = diff_value is not none and diff_pp < 0.1 %}
+                        {% if diff_value is none %}
+                          {% set status_label = '資料不足' %}
+                          {% set status_text_class = 'text-gray-500' %}
+                          {% set status_bar_class = 'bg-gray-400' %}
+                        {% elif is_flat %}
+                          {% set status_label = '與同級持平' %}
+                          {% set status_text_class = 'text-gray-600' %}
+                          {% set status_bar_class = 'bg-gray-400' %}
+                        {% elif is_good %}
+                          {% set status_label = '優於同級 ' ~ diff_pp ~ ' 個百分點' %}
+                          {% set status_text_class = 'text-green-700' %}
+                          {% set status_bar_class = 'bg-green-500' %}
+                        {% else %}
+                          {% set status_label = '低於同級 ' ~ diff_pp ~ ' 個百分點' %}
+                          {% set status_text_class = 'text-red-600' %}
+                          {% set status_bar_class = 'bg-red-400' %}
+                        {% endif %}
+                        {% set diff_width = ([diff_pp * 2, 50]|min) if diff_value is not none else 0 %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="font-semibold text-gray-700">{{ preview.category }}</div>
+                                <div class="text-xs text-gray-400">{{ preview.desc }}</div>
+                            </td>
+                            <td class="px-6 py-4 font-medium text-gray-700">
+                                {{ metric }}
+                                <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold {% if is_lower_better %}bg-blue-50 text-blue-700{% else %}bg-amber-50 text-amber-700{% endif %}">
+                                  {% if is_lower_better %}低越好{% else %}高越好{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-lg font-bold text-corporate-main">{{ display_company }}</td>
+                            <td class="px-6 py-4 text-gray-500">{{ display_peer }}</td>
+                            <td class="px-6 py-4">
+                                <div class="space-y-1.5">
+                                    <p class="text-xs font-semibold {{ status_text_class }}">{{ status_label }}</p>
+                                    <div class="relative h-2.5 bg-gray-100 rounded-full overflow-hidden" title="中心線代表同級平均">
+                                        <div class="absolute left-1/2 inset-y-0 w-px bg-gray-300"></div>
+                                        {% if diff_value is not none and diff_value > 0 %}
+                                          <div class="absolute left-1/2 top-0 bottom-0 {{ status_bar_class }}" style="width: {{ diff_width }}%;"></div>
+                                        {% elif diff_value is not none and diff_value < 0 %}
+                                          <div class="absolute right-1/2 top-0 bottom-0 {{ status_bar_class }}" style="width: {{ diff_width }}%;"></div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="border-t border-gray-100" style="background-color: #f7f8fa;">
+                <details class="group max-w-6xl mx-auto">
+                    <summary class="list-none w-full text-center py-4 text-sm text-corporate-main font-bold hover:bg-gray-100 hover:text-corporate-accent transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-corporate-main text-white flex items-center justify-center text-xs group-hover:bg-corporate-accent transition-colors">{{ filtered_peer_rows.items|length }}</span>
+                         查看完整指標細節數據（含分組）
+                         <svg class="w-4 h-4 transition-transform duration-300 group-open:-rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+
+                    <div class="px-6 pb-8 animate-fade-in-down">
+                        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                        <tr>
+                                            <th class="px-6 py-4 font-semibold">類別</th>
+                                            <th class="px-6 py-4 font-semibold">指標項目</th>
+                                            <th class="px-6 py-4 font-semibold text-center bg-blue-50/50 border-x border-blue-100 text-corporate-main">本公司表現</th>
+                                            <th class="px-6 py-4 font-semibold text-center">同級平均</th>
+                                            <th class="px-6 py-4 font-semibold text-center">評估</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        {% for group in ordered_groups %}
+                                          {% if group.rows|length > 0 %}
+                                          <tr class="bg-gray-50/70">
+                                              <td colspan="5" class="px-6 py-2">
+                                                  <div class="flex items-center gap-2">
+                                                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-gray-200 text-gray-700">{{ group.name }}</span>
+                                                      <span class="text-xs text-gray-500">{{ group.desc }}</span>
+                                                  </div>
+                                              </td>
+                                          </tr>
+                                          {% for row in group.rows %}
+                                          {% set metric = row[0] %}
+                                          {% set company_raw = row[1]|string %}
+                                          {% set peer_raw = row[2]|string %}
+                                          {% set company_lower = company_raw|lower %}
+                                          {% set peer_lower = peer_raw|lower %}
+                                          {% set company_is_na = company_lower in ['n/a', 'na', 'nan', ''] %}
+                                          {% set peer_is_na = peer_lower in ['n/a', 'na', 'nan', ''] %}
+                                          {% set display_company = '-' if company_is_na else company_raw %}
+                                          {% set display_peer = '-' if peer_is_na else peer_raw %}
+                                          {% set company_value = (company_raw|replace('%','')|float) if not company_is_na else none %}
+                                          {% set peer_value = (peer_raw|replace('%','')|float) if not peer_is_na else none %}
+                                          {% if company_value is not none and peer_value is not none %}
+                                            {% set diff_value = company_value - peer_value %}
+                                            {% set diff_pp = (diff_value|abs)|round(1) %}
+                                          {% else %}
+                                            {% set diff_value = none %}
+                                            {% set diff_pp = 0 %}
+                                          {% endif %}
+                                          {% set is_lower_better = metric in lower_is_better %}
+                                          {% set is_good = diff_value is not none and ((diff_value >= 0 and not is_lower_better) or (diff_value <= 0 and is_lower_better)) %}
+                                          {% set is_flat = diff_value is not none and diff_pp < 0.1 %}
+                                          {% if diff_value is none %}
+                                            {% set compare_text = '資料不足' %}
+                                            {% set compare_class = 'text-gray-500' %}
+                                          {% elif is_flat %}
+                                            {% set compare_text = '與同級持平' %}
+                                            {% set compare_class = 'text-gray-600' %}
+                                          {% elif is_good %}
+                                            {% set compare_text = '優於同級 ' ~ diff_pp ~ ' 個百分點' %}
+                                            {% set compare_class = 'text-green-700' %}
+                                          {% else %}
+                                            {% set compare_text = '低於同級 ' ~ diff_pp ~ ' 個百分點' %}
+                                            {% set compare_class = 'text-red-700' %}
+                                          {% endif %}
+                                          <tr class="hover:bg-blue-50/10 transition-colors group/row">
+                                              <td class="px-6 py-3 text-gray-500">{{ group.name }}</td>
+                                              <td class="px-6 py-3 font-medium text-gray-700">{{ metric }}</td>
+                                              <td class="px-6 py-3 text-center font-bold text-corporate-main bg-blue-50/20 border-x border-blue-50 group-hover/row:bg-blue-50/50">{{ display_company }}</td>
+                                              <td class="px-6 py-3 text-center text-gray-500">{{ display_peer }}</td>
+                                              <td class="px-6 py-3 text-center">
+                                                  <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold {% if is_lower_better %}bg-blue-50 text-blue-700{% else %}bg-amber-50 text-amber-700{% endif %}">
+                                                      {% if is_lower_better %}低越好{% else %}高越好{% endif %}
+                                                  </span>
+                                                  <p class="mt-1 text-xs font-semibold {{ compare_class }}">{{ compare_text }}</p>
+                                              </td>
+                                          </tr>
+                                          {% endfor %}
+                                          {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="px-6 py-3 text-xs text-gray-400 border-t border-gray-100 text-center" style="background-color: #f7f8fa;">
+                                {% if overview.peer.note %}
+                                  {{ overview.peer.note }}
+                                {% else %}
+                                  指標定義說明：基於本期有效表單數據計算，「同級平均」參考自同級客戶群之匿名聚合數據。
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </div>
+        {% endif %}
+        {% if overview.benefits %}
+        {% set summary_cards = overview.benefits.summary_cards or [] %}
+        {% set benefit_summary = namespace(money=None, time=None, control=None) %}
+        {% for card in summary_cards %}
+          {% set card_value = card.value|string %}
+          {% set card_label = card.label|string %}
+          {% if benefit_summary.money is none and ('TWD' in card_value or '財務' in card_label or '金額' in card_label or '回饋' in card_label) %}
+            {% set benefit_summary.money = card %}
+          {% elif benefit_summary.time is none and ('小時' in card_value or '產能' in card_label or '效率' in card_label or '動能' in card_label) %}
+            {% set benefit_summary.time = card %}
+          {% elif benefit_summary.control is none and ('%' in card_value or '稽核' in card_label or '政策' in card_label or '風險' in card_label or '合規' in card_label) %}
+            {% set benefit_summary.control = card %}
+          {% endif %}
+        {% endfor %}
+        {% if not benefit_summary.money and summary_cards|length > 0 %}
+          {% set benefit_summary.money = summary_cards[0] %}
+        {% endif %}
+        {% if not benefit_summary.time and summary_cards|length > 1 %}
+          {% set benefit_summary.time = summary_cards[1] %}
+        {% endif %}
+        {% if not benefit_summary.control and summary_cards|length > 2 %}
+          {% set benefit_summary.control = summary_cards[2] %}
+        {% endif %}
+        {% set benefit_rows = namespace(money=[], time=[], control=[]) %}
+        {% if overview.benefits.detail_rows %}
+          {% for row in overview.benefits.detail_rows %}
+            {% set row_value = row.value|string %}
+            {% set row_label = row.label|string %}
+            {% if 'TWD' in row_value or '稅' in row_label or '回饋' in row_label or '利息' in row_label or '攔截' in row_label or '重複' in row_label %}
+              {% set benefit_rows.money = benefit_rows.money + [row] %}
+            {% elif '小時' in row_value or '動能' in row_label or 'OCR' in row_label %}
+              {% set benefit_rows.time = benefit_rows.time + [row] %}
+            {% elif '稽核' in row_label or '政策' in row_label or '簽核' in row_label or '風險' in row_label or '合規' in row_label %}
+              {% set benefit_rows.control = benefit_rows.control + [row] %}
+            {% else %}
+              {% set benefit_rows.control = benefit_rows.control + [row] %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% set control_info = namespace(amount=None, policy_ratio=None, receipt_ratio=None, ratio=None) %}
+        {% set submission_section = sections.get('s2_submission') %}
+        {% if submission_section and submission_section.components %}
+          {% for component in submission_section.components %}
+            {% if component.chart_id == 'submitStatsChart' and component.chart_config %}
+              {% for dataset in component.chart_config.data.datasets %}
+                {% set ds_label = dataset.label|string %}
+                {% if '金額' in ds_label %}
+                  {% set amount_total = dataset.data | sum %}
+                  {% set control_info.amount = 'TWD ' ~ '{:,.0f}'.format(amount_total) %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% set controls_section = sections.get('s3_controls') %}
+        {% if controls_section and controls_section.components %}
+          {% for component in controls_section.components %}
+            {% if component.type == 'dual_chart_block' %}
+              {% for chart in component.charts %}
+                {% if chart.chart_id == 'policyCoverageChart' %}
+                  {% set policy_data = chart.chart_config.data.datasets[0].data %}
+                  {% set policy_total = (policy_data[0] + policy_data[1]) %}
+                  {% if policy_total %}
+                    {% set control_info.policy_ratio = (policy_data[0] / policy_total * 100) %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% set compliance_section = sections.get('s4_compliance') %}
+        {% if compliance_section and compliance_section.components %}
+          {% for component in compliance_section.components %}
+            {% if component.type == 'stat_block' and component.stats %}
+              {% for stat in component.stats %}
+                {% set stat_label = stat.label|string %}
+                {% if '有效憑證比例' in stat_label and '含' not in stat_label %}
+                  {% set control_info.receipt_ratio = stat.value|replace('%','')|float %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% if control_info.policy_ratio is not none and control_info.receipt_ratio is not none %}
+          {% set control_info.ratio = ((control_info.policy_ratio + control_info.receipt_ratio) / 2) %}
+        {% elif control_info.policy_ratio is not none %}
+          {% set control_info.ratio = control_info.policy_ratio %}
+        {% elif control_info.receipt_ratio is not none %}
+          {% set control_info.ratio = control_info.receipt_ratio %}
+        {% endif %}
+        <div class="bg-white rounded-2xl shadow-soft p-8 mt-8 border-t-4 border-corporate-accent relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-orange-50 rounded-full blur-3xl opacity-50 pointer-events-none"></div>
+
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-8 relative z-10">
+                <div>
+                    <h3 class="text-2xl font-bold text-corporate-main">{{ overview.benefits.title }}</h3>
+                    {% if overview.benefits.subtitle %}
+                    <p class="text-sm text-gray-500 mt-1">{{ overview.benefits.subtitle }}</p>
+                    {% endif %}
+                </div>
+                <div class="hidden md:block">
+                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        估算節省效益
+                     </span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
+                <div class="bg-gradient-to-br from-emerald-50 to-white p-6 rounded-2xl border border-emerald-100 shadow-sm relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-500 font-medium">節省的錢</div>
+                    <div class="text-2xl font-bold text-corporate-main mt-1">{{ benefit_summary.money.value if benefit_summary.money else '—' }}</div>
+                    {% if benefit_summary.money %}
+                    <div class="mt-2 text-xs text-emerald-700 bg-emerald-100/50 inline-block px-2 py-1 rounded-md">{{ benefit_summary.money.label }}</div>
+                    {% endif %}
+                    
+                    {% if benefit_rows.money %}
+                    <details class="mt-4 group">
+                        <summary class="text-xs text-emerald-700 font-semibold cursor-pointer flex items-center gap-1">
+                            展開金額項目細看
+                            <svg class="w-3 h-3 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="mt-3 space-y-2">
+                            {% for row in benefit_rows.money %}
+                            <div class="flex items-start justify-between gap-3 text-xs">
+                                <div class="text-gray-500">{{ row.label }}</div>
+                                <div class="font-semibold text-corporate-main shrink-0">{{ row.value }}</div>
+                            </div>
+                            {% if row.description %}
+                            <div class="text-[11px] text-gray-400">{{ row.description }}</div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </details>
+                    {% endif %}
+                </div>
+                
+                <div class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl border border-blue-100 shadow-sm relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-500 font-medium">節省的時間</div>
+                    <div class="text-2xl font-bold text-corporate-main mt-1">{{ benefit_summary.time.value if benefit_summary.time else '—' }}</div>
+                    {% if benefit_summary.time %}
+                    <div class="mt-2 text-xs text-blue-700 bg-blue-100/50 inline-block px-2 py-1 rounded-md">{{ benefit_summary.time.label }}</div>
+                    {% endif %}
+                    
+                    {% if benefit_rows.time %}
+                    <div class="mt-4 space-y-2 text-xs text-gray-600">
+                        {% for row in benefit_rows.time[:3] %}
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-gray-500">{{ row.label }}</div>
+                            <div class="font-semibold text-corporate-main shrink-0">{{ row.value }}</div>
+                        </div>
+                        {% if row.description %}
+                        <div class="text-[11px] text-gray-400">{{ row.description }}</div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="bg-gradient-to-br from-orange-50 to-white p-6 rounded-2xl border border-orange-100 shadow-sm relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-orange-100 text-corporate-accent flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-500 font-medium">管控效益</div>
+                    <div class="text-2xl font-bold text-corporate-main mt-1">{{ control_info.amount if control_info.amount else '—' }}</div>
+                    {% if control_info.ratio is not none %}
+                    <div class="mt-2 text-xs text-orange-700 bg-orange-100/50 inline-block px-2 py-1 rounded-md">控管平均佔比 {{ control_info.ratio | round(1) }}%</div>
+                    {% endif %}
+                    
+                    {% if control_info.policy_ratio is not none or control_info.receipt_ratio is not none %}
+                    <div class="mt-4 space-y-2 text-xs text-gray-600">
+                        {% if control_info.policy_ratio is not none %}
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-gray-500">政策覆蓋率</div>
+                            <div class="font-semibold text-corporate-main shrink-0">{{ control_info.policy_ratio | round(1) }}%</div>
+                        </div>
+                        {% endif %}
+                        {% if control_info.receipt_ratio is not none %}
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-gray-500">有效憑證比例</div>
+                            <div class="font-semibold text-corporate-main shrink-0">{{ control_info.receipt_ratio | round(1) }}%</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if benefit_rows.control %}
+                    <div class="mt-3 space-y-2 text-xs text-gray-600">
+                        {% for row in benefit_rows.control[:2] %}
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-gray-500">{{ row.label }}</div>
+                            <div class="font-semibold text-corporate-main shrink-0">{{ row.value }}</div>
+                        </div>
+                        {% if row.description %}
+                        <div class="text-[11px] text-gray-400">{{ row.description }}</div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if overview.benefits.assumptions %}
+            <div class="mt-6 flex gap-2 text-xs text-gray-400 items-center justify-end">
+                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                 估算參數：{{ overview.benefits.assumptions | join('。') }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 2. 費用報銷趨勢分析 -->
+    <section id="s2_submission" class="scroll-mt-24">
+        {% set submission_section = sections.get('s2_submission') %}
+        {% set submission = namespace(main=None, form=None) %}
+        {% if submission_section and submission_section.components %}
+          {% for component in submission_section.components %}
+            {% if component.chart_id == 'submitStatsChart' %}
+              {% set submission.main = component %}
+            {% elif component.chart_id == 'formTypeChart' %}
+              {% set submission.form = component %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <div class="flex items-center mb-6">
+            <div class="w-1.5 h-8 bg-corporate-accent rounded-full mr-3"></div>
+            <h2 class="text-2xl font-bold text-corporate-main">2. 費用報銷趨勢分析</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Chart Card 1 -->
+            <div class="bg-white p-6 rounded-2xl shadow-soft flex flex-col">
+                <h3 class="text-lg font-bold text-corporate-main mb-2">{{ submission.main.title if submission.main else '每月費用狀態趨勢' }}</h3>
+                <p class="text-sm text-gray-500 mb-6">{{ submission.main.description if submission.main else '呈現表單提交量與金額，並區分已核准與其他狀態。' }}</p>
+                
+                <div class="chart-container flex-grow">
+                    <canvas id="submitStatsChart"></canvas>
+                </div>
+
+                {% if submission.main and submission.main.insight_block %}
+                <div class="mt-6 space-y-4">
+                    {% for insight in submission.main.insight_block %}
+                    <div class="p-4 rounded-xl border-l-4 flex gap-4 items-start {% if insight.change_type == 'positive' %}bg-emerald-50 border-emerald-500{% elif insight.change_type == 'negative' %}bg-red-50 border-red-500{% else %}bg-blue-50 border-blue-400{% endif %}">
+                        <div class="bg-white p-2 rounded-lg shadow-sm shrink-0 {% if insight.change_type == 'positive' %}text-emerald-600{% elif insight.change_type == 'negative' %}text-red-600{% else %}text-blue-500{% endif %}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold mb-1 {% if insight.change_type == 'positive' %}text-emerald-800{% elif insight.change_type == 'negative' %}text-red-800{% else %}text-blue-800{% endif %}">
+                                {% if insight.change_type == 'positive' %}成長趨勢{% elif insight.change_type == 'negative' %}需留意{% else %}趨勢穩定{% endif %}
+                            </h4>
+                            <p class="text-sm leading-relaxed {% if insight.change_type == 'positive' %}text-emerald-700{% elif insight.change_type == 'negative' %}text-red-700{% else %}text-blue-700{% endif %}">{{ insight.text }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Chart Card 2 -->
+            <div class="bg-white p-6 rounded-2xl shadow-soft flex flex-col">
+                <h3 class="text-lg font-bold text-corporate-main mb-2">{{ submission.form.title if submission.form else '表單類型分佈' }}</h3>
+                <p class="text-sm text-gray-500 mb-6">{{ submission.form.description if submission.form else '各類費用單、預付單與企業卡申請之消長。' }}</p>
+                <div class="chart-container flex-grow">
+                    <canvas id="formTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 內控健康度 -->
+    <section id="s3_controls" class="scroll-mt-24">
+        {% set controls_section = sections.get('s3_controls') %}
+        {% set controls = namespace(policy=None, custom=None, finance=None, approval=None) %}
+        {% if controls_section and controls_section.components %}
+          {% for component in controls_section.components %}
+            {% if component.type == 'dual_chart_block' %}
+              {% for chart in component.charts %}
+                {% if chart.chart_id == 'policyCoverageChart' %}
+                  {% set controls.policy = chart %}
+                {% elif chart.chart_id == 'customFieldCoverageChart' %}
+                  {% set controls.custom = chart %}
+                {% endif %}
+              {% endfor %}
+            {% elif component.type == 'stat_block' %}
+              {% set controls.finance = component %}
+            {% elif component.chart_id == 'approvalHealthChart' %}
+              {% set controls.approval = component %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <div class="flex items-center mb-6">
+            <div class="w-1.5 h-8 bg-corporate-accent rounded-full mr-3"></div>
+            <h2 class="text-2xl font-bold text-corporate-main">3. 內部控制健康度儀表板</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <!-- Pie Chart Cards -->
+            <div class="bg-white p-6 rounded-2xl shadow-soft md:col-span-1">
+                <h3 class="text-base font-bold text-corporate-main text-center mb-4">{{ controls.policy.title if controls.policy else '費用政策覆蓋率' }}</h3>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="policyCoverageChart"></canvas>
+                </div>
+                <p class="text-center text-xs text-gray-500 mt-2">{{ controls.policy.description if controls.policy else '實際發生費用 vs 政策設定' }}</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-soft md:col-span-1">
+                <h3 class="text-base font-bold text-corporate-main text-center mb-4">{{ controls.custom.title if controls.custom else '自訂欄位覆蓋率' }}</h3>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="customFieldCoverageChart"></canvas>
+                </div>
+                <p class="text-center text-xs text-gray-500 mt-2">{{ controls.custom.description if controls.custom else '成本歸屬精細度指標' }}</p>
+            </div>
+            
+            <!-- Stats Block -->
+            <div class="bg-gradient-to-br from-corporate-main to-slate-800 p-6 rounded-2xl shadow-soft md:col-span-1 text-white flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold mb-1">{{ controls.finance.title if controls.finance else '財務註記完成度' }}</h3>
+                    <p class="text-slate-300 text-xs mb-6">付款 / 入帳 / 傳票勾稽狀況</p>
+                </div>
+                
+                {% if controls.finance and controls.finance.stats %}
+                <div class="space-y-4">
+                    {% for stat in controls.finance.stats %}
+                    {% set stat_value = stat.value|replace('%','')|float %}
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>{{ stat.label }}</span>
+                            <span class="font-bold">{{ stat.value }}</span>
+                        </div>
+                        <div class="w-full bg-slate-600 rounded-full h-1.5">
+                            <div class="{% if loop.index == 1 %}bg-corporate-accent{% elif loop.index == 2 %}bg-blue-400{% else %}bg-emerald-400{% endif %} h-1.5 rounded-full" style="width: {{ stat_value }}%"></div>
+                        </div>
+                        {% if stat.description %}<p class="text-xs text-slate-300 mt-1">{{ stat.description }}</p>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="mt-4 pt-4 border-t border-slate-600/50">
+                    <p class="text-xs text-slate-400">註：上述為占總表單量之比例</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval Health Bar -->
+        <div class="bg-white p-6 rounded-2xl shadow-soft">
+            <h3 class="text-lg font-bold text-corporate-main mb-2">{{ controls.approval.title if controls.approval else '簽核流程複雜度分佈' }}</h3>
+            <p class="text-sm text-gray-500 mb-4">{{ controls.approval.description if controls.approval else '依實際簽核關卡數分為精簡 (1-2)、標準 (3-4)、複雜 (5+)，用於判斷流程是否過多或不足。' }}</p>
+            <div class="chart-container" style="height: 300px;">
+                <canvas id="approvalHealthChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 簽核效率 -->
+    <section id="s3_efficiency" class="scroll-mt-24">
+         {% set efficiency_section = sections.get('s3_efficiency') %}
+         {% set efficiency = namespace(chart=None, stats=None, table=None) %}
+         {% if efficiency_section and efficiency_section.components %}
+           {% for component in efficiency_section.components %}
+             {% if component.type == 'chart' and component.chart_id == 'processingTimeChart' %}
+               {% set efficiency.chart = component %}
+             {% elif component.type == 'stat_block' %}
+               {% set efficiency.stats = component %}
+             {% elif component.type == 'table' %}
+               {% set efficiency.table = component %}
+             {% endif %}
+           {% endfor %}
+         {% endif %}
+         <div class="flex items-center mb-6">
+            <div class="w-1.5 h-8 bg-corporate-accent rounded-full mr-3"></div>
+            <h2 class="text-2xl font-bold text-corporate-main">4. 簽核流程效率分析</h2>
+        </div>
+
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-soft mb-6">
+             <div class="flex flex-col md:flex-row justify-between items-end mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-corporate-main">{{ efficiency.chart.title if efficiency.chart else '平均簽核時長趨勢' }}</h3>
+                    <p class="text-sm text-gray-500">單位：工作小時 (排除假日)</p>
+                    {% if efficiency.chart %}<p class="text-xs text-gray-400 mt-1">{{ efficiency.chart.description }}</p>{% endif %}
+                </div>
+                {% set efficiency_summary = namespace(avg_steps=None, avg_per=None, avg_items=None) %}
+                {% if efficiency.stats and efficiency.stats.stats %}
+                  {% for stat in efficiency.stats.stats %}
+                    {% if '平均簽核關卡' in stat.label %}
+                      {% set efficiency_summary.avg_steps = stat %}
+                    {% elif '平均每項' in stat.label %}
+                      {% set efficiency_summary.avg_per = stat %}
+                    {% elif '平均費用項目' in stat.label %}
+                      {% set efficiency_summary.avg_items = stat %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <div class="text-right">
+                        <div class="text-xs text-gray-400">{{ efficiency_summary.avg_steps.label if efficiency_summary.avg_steps else '平均關卡' }}</div>
+                        <div class="font-bold text-xl text-corporate-main">{{ efficiency_summary.avg_steps.value if efficiency_summary.avg_steps else '-' }}</div>
+                    </div>
+	                     <div class="text-right border-l pl-4 border-gray-200">
+	                        <div class="text-xs text-gray-400">{{ efficiency_summary.avg_per.label if efficiency_summary.avg_per else '單關歷時' }}</div>
+	                        <div class="font-bold text-xl text-corporate-main">{{ efficiency_summary.avg_per.value if efficiency_summary.avg_per else '-' }}</div>
+                            {% if efficiency_summary.avg_per and efficiency_summary.avg_per.percentile is not none %}
+                            <div class="text-xs text-corporate-accent mt-1 font-semibold">{{ efficiency_summary.avg_per.percentile_label if efficiency_summary.avg_per.percentile_label else '效率對比評分' }} {{ efficiency_summary.avg_per.percentile|round(0)|int }}%</div>
+                            {% endif %}
+	                    </div>
+	                </div>
+	            </div>
+            
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="processingTimeChart"></canvas>
+            </div>
+
+            {% if efficiency_summary.avg_items %}
+            <p class="text-xs text-gray-500 mt-3">每張表單平均費用項目數：{{ efficiency_summary.avg_items.value }}</p>
+            {% endif %}
+
+            {% if efficiency.chart and efficiency.chart.insight_block %}
+            <div class="mt-6 space-y-4">
+              {% for insight in efficiency.chart.insight_block %}
+              <div class="p-4 rounded-xl border-l-4 flex gap-4 items-center {% if insight.change_type == 'positive' %}bg-emerald-50 border-emerald-500{% elif insight.change_type == 'negative' %}bg-red-50 border-red-500{% else %}bg-blue-50 border-blue-400{% endif %}">
+                <div class="bg-white p-2 rounded-lg shadow-sm shrink-0 {% if insight.change_type == 'positive' %}text-emerald-600{% elif insight.change_type == 'negative' %}text-red-600{% else %}text-blue-500{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <p class="text-sm leading-relaxed {% if insight.change_type == 'positive' %}text-emerald-800{% elif insight.change_type == 'negative' %}text-red-800{% else %}text-blue-800{% endif %}">{{ insight.text }}</p>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 部門效率表格 -->
+	        <div class="bg-white rounded-2xl shadow-soft overflow-hidden">
+	            <div class="p-6 border-b border-gray-100">
+	                <h3 class="text-lg font-bold text-corporate-main">{{ efficiency.table.title if efficiency.table else '重點部門簽核效率' }}</h3>
+	                <p class="text-sm text-gray-500">{{ efficiency.table.description if efficiency.table else '送單量前五大部門之效率觀測' }}</p>
+                    {% if efficiency.table and efficiency.table.table_data and efficiency.table.table_data.rows %}
+                    {% set dept_avg = namespace(weighted_sum=0, total_forms=0, baseline=none) %}
+                    {% for row in efficiency.table.table_data.rows %}
+                      {% set forms_count = row[1]|string|replace(',', '')|float %}
+                      {% set dept_time = row[3]|float %}
+                      {% if forms_count > 0 and dept_time > 0 %}
+                        {% set dept_avg.weighted_sum = dept_avg.weighted_sum + (forms_count * dept_time) %}
+                        {% set dept_avg.total_forms = dept_avg.total_forms + forms_count %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if dept_avg.total_forms > 0 %}
+                      {% set dept_avg.baseline = dept_avg.weighted_sum / dept_avg.total_forms %}
+                    {% endif %}
+                    {% if dept_avg.baseline is not none %}
+                    <p class="text-xs text-gray-400 mt-1">效率燈號基準：主要部門加權平均簽核時長 {{ dept_avg.baseline|round(1) }} 小時</p>
+                    {% endif %}
+                    {% endif %}
+	            </div>
+	            <div class="overflow-x-auto">
+	                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-50 text-gray-500 font-medium border-b border-gray-100">
+                        <tr>
+                            {% if efficiency.table %}
+                              {% for header in efficiency.table.table_data.headers %}
+                              <th class="px-6 py-4">{{ header }}</th>
+                              {% endfor %}
+                              <th class="px-6 py-4">效率燈號</th>
+                            {% else %}
+                              <th class="px-6 py-4">部門名稱</th>
+                              <th class="px-6 py-4">表單量</th>
+                              <th class="px-6 py-4">佔比</th>
+                              <th class="px-6 py-4">平均簽核時長 (小時)</th>
+                              <th class="px-6 py-4">效率燈號</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+	                    <tbody class="divide-y divide-gray-50 text-gray-700">
+	                        {% if efficiency.table %}
+	                          {% for row in efficiency.table.table_data.rows %}
+	                          {% set avg_time = row[3]|float %}
+                              {% if dept_avg.baseline is not none and dept_avg.baseline > 0 %}
+                                {% set diff_pct = ((avg_time - dept_avg.baseline) / dept_avg.baseline * 100) %}
+                              {% else %}
+                                {% set diff_pct = none %}
+                              {% endif %}
+	                          {% if diff_pct is none %}
+	                            {% set badge_class = 'bg-gray-400' %}
+	                            {% set badge_text = '資料不足' %}
+	                            {% set badge_text_class = 'text-gray-500' %}
+                              {% elif diff_pct <= -10 %}
+	                            {% set badge_class = 'bg-green-500' %}
+	                            {% set badge_text = '快於平均' %}
+	                            {% set badge_text_class = 'text-green-500' %}
+	                          {% elif diff_pct < 10 %}
+	                            {% set badge_class = 'bg-orange-500' %}
+	                            {% set badge_text = '接近平均' %}
+	                            {% set badge_text_class = 'text-orange-500' %}
+	                          {% else %}
+	                            {% set badge_class = 'bg-red-500' %}
+	                            {% set badge_text = '慢於平均' %}
+	                            {% set badge_text_class = 'text-red-500' %}
+	                          {% endif %}
+	                          <tr>
+	                              <td class="px-6 py-4 font-medium">{{ row[0] }}</td>
+	                              <td class="px-6 py-4">{{ row[1] }}</td>
+	                              <td class="px-6 py-4">{{ row[2] }}</td>
+	                              <td class="px-6 py-4{% if diff_pct is not none and diff_pct >= 10 %} text-red-600 font-bold{% elif diff_pct is not none and diff_pct > -10 %} text-orange-600 font-bold{% elif diff_pct is not none %} text-green-600 font-bold{% endif %}">{{ row[3] }}</td>
+	                              <td class="px-6 py-4">
+	                                <span class="inline-block w-3 h-3 rounded-full {{ badge_class }}{% if diff_pct is not none and diff_pct >= 10 %} animate-pulse{% endif %}"></span>
+	                                {% if badge_text %}<span class="text-xs {{ badge_text_class }} ml-1">{{ badge_text }}</span>{% endif %}
+	                              </td>
+	                          </tr>
+                          {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 憑證合規 (Dual Column) -->
+    <section id="s4_compliance" class="scroll-mt-24">
+        {% set compliance_section = sections.get('s4_compliance') %}
+        {% set compliance = namespace(coverage=None, alert=None, extra=None, trend=None, receipt=None, issue=None, pending_age=None) %}
+        {% if compliance_section and compliance_section.components %}
+          {% for component in compliance_section.components %}
+            {% if component.type == 'stat_block' and component.title == '憑證覆蓋率' %}
+              {% set compliance.coverage = component %}
+            {% elif component.type == 'stat_block' and component.title == '合規提醒' %}
+              {% set compliance.alert = component %}
+            {% elif component.type == 'extra_stats' %}
+              {% set compliance.extra = component %}
+            {% elif component.type == 'chart' and component.chart_id == 'voucherTrendChart' %}
+              {% set compliance.trend = component %}
+            {% elif component.type == 'chart' and component.chart_id == 'receiptPieChart' %}
+              {% set compliance.receipt = component %}
+            {% elif component.type == 'chart' and component.chart_id == 'issueRateChart' %}
+              {% set compliance.issue = component %}
+            {% elif component.type == 'chart' and component.chart_id == 'pendingAgeSnapshotChart' %}
+              {% set compliance.pending_age = component %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <div class="flex items-center mb-6">
+            <div class="w-1.5 h-8 bg-corporate-accent rounded-full mr-3"></div>
+            <h2 class="text-2xl font-bold text-corporate-main">5. 憑證品質與合規性分析</h2>
+        </div>
+        <p class="text-sm text-gray-500 mb-6">整合憑證有效性、統編一致性與異常狀態，協助辨識憑證品質與流程合規風險。</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+             <div class="bg-white p-6 rounded-2xl shadow-soft">
+                <h3 class="text-lg font-bold text-corporate-main mb-4">{{ compliance.trend.title if compliance.trend else '憑證與合規指標趨勢' }}</h3>
+                <p class="text-sm text-gray-500 mb-4">{{ compliance.trend.description if compliance.trend else '追蹤有效憑證比例、統編一致率與重複憑證率的月度變化，快速掌握品質波動。' }}</p>
+                <div class="chart-container">
+                    <canvas id="voucherTrendChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Stats Grid -->
+                {% set coverage_stats = namespace(valid=None, valid_with=None, total=None) %}
+                {% set alert_stats = namespace(uniform=None, duplicate=None) %}
+                {% set issue_stats = namespace(reject=None) %}
+                {% set receipt_stats = namespace(missing=None) %}
+                {% if compliance.coverage and compliance.coverage.stats %}
+                  {% for stat in compliance.coverage.stats %}
+                    {% if '有效憑證比例' in stat.label and '含其他附件' not in stat.label and '單據完備率' not in stat.label %}
+                      {% set coverage_stats.valid = stat %}
+                    {% elif '含其他附件' in stat.label or '單據完備率' in stat.label %}
+                      {% set coverage_stats.valid_with = stat %}
+                    {% elif '總費用' in stat.label %}
+                      {% set coverage_stats.total = stat %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+                {% if compliance.alert and compliance.alert.stats %}
+                  {% for stat in compliance.alert.stats %}
+                    {% if '統編' in stat.label %}
+                      {% set alert_stats.uniform = stat %}
+                    {% elif '重複' in stat.label %}
+                      {% set alert_stats.duplicate = stat %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+                {% if compliance.issue and compliance.issue.peer_compare %}
+                  {% for item in compliance.issue.peer_compare %}
+                    {% if item.label == '超時卡關率' or item.label == '駁回率' %}
+                      {% set issue_stats.reject = item %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+                {% if compliance.receipt and compliance.receipt.peer_compare %}
+                  {% for item in compliance.receipt.peer_compare %}
+                    {% if item.label == '未提供憑證比例' %}
+                      {% set receipt_stats.missing = item %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {% if coverage_stats.valid_with %}
+                    <div class="bg-white p-5 rounded-2xl shadow-soft text-center border-b-4 border-corporate-accent relative">
+                        <div class="absolute -top-2 right-3 bg-corporate-accent text-white text-[10px] px-2 py-0.5 rounded-full font-bold">關鍵指標</div>
+                        <div class="text-3xl font-bold text-corporate-main">{{ coverage_stats.valid_with.value }}</div>
+                        <div class="text-sm text-gray-500 mt-1">{{ coverage_stats.valid_with.label }}</div>
+                        {% if coverage_stats.valid_with.peer_value %}<div class="text-xs text-corporate-accent font-medium mt-2 bg-orange-50 inline-block px-2 py-1 rounded">同級 {{ coverage_stats.valid_with.peer_value }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if coverage_stats.valid %}
+                    <div class="bg-white p-5 rounded-2xl shadow-soft text-center border-b-4 border-green-400">
+                        <div class="text-3xl font-bold text-corporate-main">{{ coverage_stats.valid.value }}</div>
+                        <div class="text-sm text-gray-500 mt-1">{{ coverage_stats.valid.label }}</div>
+                        {% if coverage_stats.valid.peer_value %}<div class="text-xs text-green-600 font-medium mt-2 bg-green-50 inline-block px-2 py-1 rounded">同級 {{ coverage_stats.valid.peer_value }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if alert_stats.uniform %}
+                    <div class="bg-white p-5 rounded-2xl shadow-soft text-center border-b-4 border-red-400">
+                        <div class="text-3xl font-bold text-corporate-main">{{ alert_stats.uniform.value }}</div>
+                        <div class="text-sm text-gray-500 mt-1">{{ alert_stats.uniform.label }}</div>
+                        {% if alert_stats.uniform.peer_value %}<div class="text-xs text-red-500 font-medium mt-2 bg-red-50 inline-block px-2 py-1 rounded">同級 {{ alert_stats.uniform.peer_value }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if alert_stats.duplicate %}
+                    <div class="bg-white p-5 rounded-2xl shadow-soft text-center border-b-4 border-orange-400">
+                        <div class="text-3xl font-bold text-corporate-main">{{ alert_stats.duplicate.value }}</div>
+                        <div class="text-sm text-gray-500 mt-1">{{ alert_stats.duplicate.label }}</div>
+                        {% if alert_stats.duplicate.peer_value %}<div class="text-xs text-orange-600 font-medium mt-2 bg-orange-50 inline-block px-2 py-1 rounded">同級 {{ alert_stats.duplicate.peer_value }}</div>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if issue_stats.reject %}
+                    <div class="bg-white p-5 rounded-2xl shadow-soft text-center border-b-4 border-green-400">
+                        <div class="text-3xl font-bold text-corporate-main">{{ issue_stats.reject.company }}</div>
+                        <div class="text-sm text-gray-500 mt-1">{{ issue_stats.reject.label }}</div>
+                        <div class="text-xs text-green-600 font-medium mt-2 bg-green-50 inline-block px-2 py-1 rounded">同級 {{ issue_stats.reject.peer }}</div>
+                    </div>
+                    {% endif %}
+                    {% if receipt_stats.missing %}
+                    <div class="bg-white p-5 rounded-2xl shadow-soft text-center border-b-4 border-slate-300">
+                        <div class="text-3xl font-bold text-corporate-main">{{ receipt_stats.missing.company }}</div>
+                        <div class="text-sm text-gray-500 mt-1">{{ receipt_stats.missing.label }}</div>
+                        <div class="text-xs text-slate-500 font-medium mt-2 bg-slate-50 inline-block px-2 py-1 rounded">同級 {{ receipt_stats.missing.peer }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="bg-gray-50/70 border border-gray-100 rounded-xl p-4 text-xs text-gray-500">
+                    單據完備率（關鍵指標）將可佐證的附件納入計算，可更完整反映單據完備程度；有效憑證比例則以稅法定義、系統可辨識之憑證為準。
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-soft">
+                     <h3 class="text-lg font-bold text-corporate-main mb-4">{{ compliance.receipt.title if compliance.receipt else '憑證種類分佈' }}</h3>
+                    <p class="text-sm text-gray-500 mb-4">{{ compliance.receipt.description if compliance.receipt else '呈現主要憑證類型分佈，協助了解常見費用發生場景與憑證型態。' }}</p>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="receiptPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-soft">
+                <h3 class="text-lg font-bold text-corporate-main mb-4">{{ compliance.issue.title if compliance.issue else '表單異常狀態 (駁回/抽單/超時卡關)' }}</h3>
+                <p class="text-sm text-gray-500 mb-4">{{ compliance.issue.description if compliance.issue else '呈現每月駁回、抽單、超時卡關率，掌握當月送單的流程風險。' }}</p>
+                 <div class="chart-container">
+                    <canvas id="issueRateChart"></canvas>
+                </div>
+                {% if compliance.issue and compliance.issue.insight_block %}
+                 <div class="mt-6 flex flex-col md:flex-row gap-4">
+                     {% for insight in compliance.issue.insight_block %}
+                     <div class="flex-1 p-4 rounded-xl border-l-4 {% if insight.change_type == 'positive' %}bg-green-50 border-green-500{% elif insight.change_type == 'negative' %}bg-red-50 border-red-500{% else %}bg-blue-50 border-blue-400{% endif %}">
+                        <h4 class="font-bold text-sm mb-1 {% if insight.change_type == 'positive' %}text-green-800{% elif insight.change_type == 'negative' %}text-red-800{% else %}text-blue-800{% endif %}">
+                          {% if insight.change_type == 'positive' %}改善趨勢{% elif insight.change_type == 'negative' %}需關注{% else %}趨勢穩定{% endif %}
+                        </h4>
+                        <p class="text-xs {% if insight.change_type == 'positive' %}text-green-700{% elif insight.change_type == 'negative' %}text-red-700{% else %}text-blue-700{% endif %}">{{ insight.text }}</p>
+                     </div>
+                     {% endfor %}
+                 </div>
+                 {% endif %}
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-soft">
+                <h3 class="text-lg font-bold text-corporate-main mb-4">{{ compliance.pending_age.title if compliance.pending_age else '待簽核老化分佈（最新月底快照）' }}</h3>
+                <p class="text-sm text-gray-500 mb-4">{{ compliance.pending_age.description if compliance.pending_age else '顯示最新月底仍待簽核案件在各等待天數區間的件數分佈。' }}</p>
+                <div class="chart-container" style="height: 320px;">
+                    <canvas id="pendingAgeSnapshotChart"></canvas>
+                </div>
+            </div>
+        </div>
+        {% if compliance.extra and compliance.extra.stats %}
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for stat in compliance.extra.stats %}
+            <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <div class="text-xs text-gray-400">{{ stat.label }}</div>
+                <div class="text-lg font-bold text-corporate-main mt-1">{{ stat.value }}</div>
+                {% if stat.description %}<p class="text-xs text-gray-500 mt-1">{{ stat.description }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- 6. 企業卡 -->
+    <section id="s5_card_usage" class="scroll-mt-24">
+        {% set card_section = sections.get('s5_card_usage') %}
+        {% set card = namespace(stats=None, status=None, monthly=None, compliance=None) %}
+        {% if card_section and card_section.components %}
+          {% for component in card_section.components %}
+            {% if component.type == 'stat_block' and not card.stats %}
+              {% set card.stats = component %}
+            {% elif component.type == 'stat_block' and component.title == '合規性提醒' %}
+              {% set card.compliance = component %}
+            {% elif component.type == 'chart' and component.chart_id == 'txnStatusChart' %}
+              {% set card.status = component %}
+            {% elif component.type == 'chart' and component.chart_id == 'txnMonthlyChart' %}
+              {% set card.monthly = component %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <div class="flex items-center mb-6">
+            <div class="w-1.5 h-8 bg-corporate-accent rounded-full mr-3"></div>
+            <h2 class="text-2xl font-bold text-corporate-main">6. 數位企業卡交易分析</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Stats -->
+            <div class="md:col-span-1 space-y-4">
+                <div class="bg-corporate-main text-white p-6 rounded-2xl shadow-soft relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-32 h-32 bg-white/10 rounded-full"></div>
+                    <div class="relative z-10">
+                        {% set card_stats = namespace(amount=None, count=None, holders=None) %}
+                        {% if card.stats and card.stats.stats %}
+                          {% for stat in card.stats.stats %}
+                            {% if '金額' in stat.label %}
+                              {% set card_stats.amount = stat %}
+                            {% elif '筆數' in stat.label %}
+                              {% set card_stats.count = stat %}
+                            {% elif '持卡' in stat.label %}
+                              {% set card_stats.holders = stat %}
+                            {% endif %}
+                          {% endfor %}
+                        {% endif %}
+                        <p class="text-gray-300 text-sm mb-1">{{ card_stats.amount.label if card_stats.amount else '總交易金額' }}</p>
+                        <h3 class="text-3xl font-bold">{{ card_stats.amount.value if card_stats.amount else '-' }}</h3>
+                        {% if card_stats.count %}<p class="text-xs text-gray-400 mt-4">{{ card_stats.count.label }}: {{ card_stats.count.value }}</p>{% endif %}
+                        {% if card_stats.holders %}<p class="text-xs text-gray-400">{{ card_stats.holders.label }}: {{ card_stats.holders.value }}</p>{% endif %}
+                    </div>
+                </div>
+                 <div class="bg-white p-6 rounded-2xl shadow-soft">
+                    <h3 class="text-base font-bold text-corporate-main mb-4">{{ card.status.title if card.status else '報銷狀態' }}</h3>
+                    <p class="text-xs text-gray-500 mb-4">{{ card.status.description if card.status else '分析企業卡交易後續報銷狀態，辨識已核准、待簽核與未申請的占比。' }}</p>
+                    <div class="chart-container" style="height: 200px">
+                         <canvas id="txnStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trend Chart -->
+            <div class="md:col-span-2 bg-white p-6 rounded-2xl shadow-soft flex flex-col">
+                 <h3 class="text-lg font-bold text-corporate-main mb-2">{{ card.monthly.title if card.monthly else '每月交易趨勢' }}</h3>
+                 <p class="text-sm text-gray-500 mb-4">{{ card.monthly.description if card.monthly else '透過交易金額與筆數的月度趨勢，評估企業卡使用活躍度與主要消費週期。' }}</p>
+                 <div class="chart-container flex-grow">
+                    <canvas id="txnMonthlyChart"></canvas>
+                 </div>
+                 {% if card.monthly and card.monthly.insight_block %}
+                 <div class="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-600 border border-gray-100">
+                    提示：{{ card.monthly.insight_block[0].text }}
+                 </div>
+                 {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. 總結 -->
+    <section id="s6_summary" class="scroll-mt-24">
+        {% set summary_section = sections.get('s6_summary') %}
+        {% set summary = namespace(component=None) %}
+        {% if summary_section and summary_section.components %}
+          {% for component in summary_section.components %}
+            {% if component.type == 'summary_list' %}
+              {% set summary.component = component %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% set suggestion_overrides = {
+          '整體支出概況': '建議持續透過 <a href="https://go-commeet.zendesk.com/hc/zh-tw/articles/9616558079119" target="_blank" class="underline hover:text-orange-600">部門預算功能</a> 監控支出，確保費用與營運目標一致。',
+          '簽核流程效率': '可搭配 <a href="https://go-commeet.zendesk.com/hc/zh-tw/articles/8167805121167" target="_blank" class="underline hover:text-orange-600">自訂欄位</a> 與 <a href="https://go-commeet.zendesk.com/hc/zh-tw/articles/12787855635087" target="_blank" class="underline hover:text-orange-600">費用政策</a> 優化判斷流程。',
+          '憑證合規比例': '建議開啟 <a href="https://go-commeet.zendesk.com/hc/zh-tw/articles/8487660348431-2-13-%E5%9F%BA%E6%9C%AC%E8%A8%AD%E5%AE%9A-%E7%AB%99%E5%8F%B0%E8%A8%AD%E5%AE%9A#01K0BZQXXQ6G1EPSGWVS07QXB9" target="_blank" class="underline hover:text-orange-600">憑證重複檢查</a> 機制，降低稽核風險。',
+          '數位企業卡支出': '使用率佳，可參考更多 <a href="https://go-commeet.zendesk.com/hc/zh-tw/articles/9351043705743-C-16-%E7%8E%89%E5%B1%B1%E9%8A%80%E8%A1%8C-%E6%95%B8%E4%BD%8D%E4%BC%81%E6%A5%AD%E5%8D%A1%E4%BD%BF%E7%94%A8%E5%A0%B4%E6%99%AF" target="_blank" class="underline hover:text-orange-600">支付場景</a> 擴大回饋效益。'
+        } %}
+        {% set card_summary = namespace(value=None, approved_rate=None) %}
+        {% set card_section = sections.get('s5_card_usage') %}
+        {% if card_section and card_section.components %}
+          {% for component in card_section.components %}
+            {% if component.type == 'stat_block' and component.stats %}
+              {% for stat in component.stats %}
+                {% if card_summary.value is none and ('總交易金額' in stat.label or '交易金額' in stat.label) %}
+                  {% set card_summary.value = stat.value %}
+                {% endif %}
+              {% endfor %}
+            {% elif component.type == 'chart' and component.chart_id == 'txnStatusChart' %}
+              {% set status_labels = component.chart_config.data.labels %}
+              {% set status_values = component.chart_config.data.datasets[0].data %}
+              {% set status_totals = namespace(total=0, approved=0) %}
+              {% for label in status_labels %}
+                {% set value = status_values[loop.index0] %}
+                {% set status_totals.total = status_totals.total + value %}
+                {% if '已核准' in label or '已報銷' in label %}
+                  {% set status_totals.approved = value %}
+                {% endif %}
+              {% endfor %}
+              {% if status_totals.total > 0 %}
+                {% set card_summary.approved_rate = (status_totals.approved / status_totals.total * 100) %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        <div class="bg-white rounded-3xl shadow-soft p-8 border border-gray-100">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-corporate-main mb-3" style="color: #425563;">總結與行動建議</h2>
+                <div class="w-20 h-1.5 bg-corporate-accent mx-auto rounded-full" style="background-color: #EF7A00;"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% set summary_flags = namespace(has_card=false) %}
+                {% if summary.component %}
+                  {% for item in summary.component.summary_data %}
+                  {% if item.title == '數位企業卡支出' %}
+                    {% set summary_flags.has_card = true %}
+                  {% endif %}
+                  {% set suggestion_html = suggestion_overrides.get(item.title, item.suggestion) %}
+                  <div class="bg-gray-50 rounded-2xl p-6 relative group hover:bg-white hover:shadow-lg transition-all border border-transparent hover:border-gray-100">
+                      <div class="absolute -top-4 left-6 text-white px-3 py-1 rounded text-xs font-bold shadow-md" style="background-color: #425563;">{{ item.title }}</div>
+                      <div class="mt-4">
+                          <div class="text-2xl font-bold text-corporate-main mb-2" style="color: #425563;">{{ item.value }}</div>
+                          <p class="text-sm font-bold mb-2" style="color: #6E818C;">觀察：<span class="font-normal text-gray-600">{{ item.observation }}</span></p>
+                          <hr class="border-gray-200 my-3">
+                          <p class="text-sm font-bold summary-suggestion" style="color: #EF7A00;">建議：<span class="font-normal text-gray-600">{{ suggestion_html | safe }}</span></p>
+                      </div>
+                  </div>
+                  {% endfor %}
+                {% endif %}
+                {% if not summary_flags.has_card and card_summary.value %}
+                <div class="bg-gray-50 rounded-2xl p-6 relative group hover:bg-white hover:shadow-lg transition-all border border-transparent hover:border-gray-100">
+                    <div class="absolute -top-4 left-6 text-white px-3 py-1 rounded text-xs font-bold shadow-md" style="background-color: #425563;">數位企業卡支出</div>
+                    <div class="mt-4">
+                        <div class="text-2xl font-bold text-corporate-main mb-2" style="color: #425563;">{{ card_summary.value }}</div>
+                        <p class="text-sm font-bold mb-2" style="color: #6E818C;">觀察：<span class="font-normal text-gray-600">
+                          {% if card_summary.approved_rate is not none %}
+                            目前卡片交易已報銷比例達 {{ card_summary.approved_rate | round(0) | int }}%。
+                          {% else %}
+                            目前卡片交易已報銷比例待確認。
+                          {% endif %}
+                        </span></p>
+                        <hr class="border-gray-200 my-3">
+                        <p class="text-sm font-bold summary-suggestion" style="color: #EF7A00;">建議：<span class="font-normal text-gray-600">{{ suggestion_overrides.get('數位企業卡支出') | safe }}</span></p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="mt-10 p-4 rounded-xl text-center text-sm text-gray-500" style="background-color: #f0f7ff;">
+                本報告由系統自動生成，建議結合貴公司實際營運政策進行綜合評估。
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Survey -->
+    <footer class="text-center py-10 bg-white rounded-t-3xl shadow-inner mt-12 no-print">
+        <h2 class="text-xl font-bold text-corporate-main mb-2">您的回饋是我們進步的動力</h2>
+        <p class="text-gray-500 mb-6 text-sm">季度訪談滿意度調查</p>
+        <div class="inline-block p-4 bg-white rounded-xl shadow-card border border-gray-100 mb-4">
+             <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://docs.google.com/forms/d/e/1FAIpQLScV6FmGu_rVnrftcl7XwAXxggwN8gpTM6AaxcYvwuvl3KEf7g/viewform?usp=header" alt="問卷QR Code" class="opacity-90 hover:opacity-100 transition-opacity">
+        </div>
+        <div>
+             <a href="https://docs.google.com/forms/d/e/1FAIpQLScV6FmGu_rVnrftcl7XwAXxggwN8gpTM6AaxcYvwuvl3KEf7g/viewform?usp=header" target="_blank" class="text-corporate-info hover:text-corporate-accent font-medium text-sm transition-colors flex items-center justify-center gap-1">
+                點擊填寫問卷
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+        </div>
+    </footer>
+
+  </main>
+
+<!-- Chart Logic (不變動數據，僅微調樣式) -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    Chart.register(ChartDataLabels);
+
+    // 原始數據
+    const reportData = {{ sections | tojson | safe }};
+
+    function renderSingleChart(chartComponent) {
+        if (!chartComponent || !chartComponent.chart_id) return;
+        const canvas = document.getElementById(chartComponent.chart_id);
+        if (!canvas) return;
+
+        const chartConfig = chartComponent.chart_config;
+        const chartOptions = chartConfig.options || {};
+        
+        if (chartOptions.scales && chartOptions.scales.y && chartOptions.scales.y.ticks && chartOptions.scales.y.ticks.format === 'percentage') {
+            chartOptions.scales.y.ticks.callback = function(value) { return value + '%'; };
+        }
+
+        const isStacked = (chartOptions.scales?.x?.stacked || chartOptions.scales?.y?.stacked);
+        const isPie = (chartConfig.type === 'doughnut' || chartConfig.type === 'pie');
+        const isHorizontal = (chartConfig.type === 'bar' && chartOptions.indexAxis === 'y');
+        const hideDataLabels = (chartConfig.type === 'bar' || isPie);
+
+        const smartDataLabels = {
+            display: function(context) {
+                const value = context.dataset.data[context.dataIndex];
+                if (value <= 0 || value === null || value === undefined) return false;
+                if (chartConfig.type === 'bar') {
+                    const meta = context.chart.getDatasetMeta(context.datasetIndex);
+                    const element = meta.data[context.dataIndex];
+                    let size = isHorizontal ? element.width : element.height;
+                    if (Math.abs(size) < 16) return false;
+                }
+                return true; 
+            },
+            backgroundColor: isStacked ? 'rgba(255, 255, 255, 0.85)' : 'transparent',
+            borderRadius: 3,
+            color: '#425563',
+            font: { weight: 'bold', size: 10 },
+            anchor: isStacked ? 'center' : (isPie ? 'center' : 'end'), 
+            align: isStacked ? 'center' : (isPie ? 'center' : 'top'),
+            offset: isStacked ? 0 : 2,                 
+            textStrokeColor: '#ffffff',
+            textStrokeWidth: isStacked ? 0 : 3,
+            formatter: function(value, context) {
+                return Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            },
+            clip: false,
+            clamp: true
+        };
+
+        if (isPie) {
+             smartDataLabels.backgroundColor = '#fff';
+             smartDataLabels.borderRadius = 4;
+             smartDataLabels.color = '#000';
+        }
+
+        // 修改：使用 Chart.js 原生圓角設定與去除雜訊
+        if (chartConfig.type === 'bar') {
+             chartConfig.data.datasets.forEach(ds => {
+                 ds.borderRadius = 4; // 圓角 Bar
+                 ds.borderSkipped = false;
+             });
+        }
+        
+        // 修改：簡化 Grid Lines
+        if (chartOptions.scales) {
+             if (chartOptions.scales.x) {
+                 chartOptions.scales.x.grid = { display: false, drawBorder: false };
+             }
+             if (chartOptions.scales.y) {
+                 chartOptions.scales.y.grid = { borderDash: [4, 4], color: '#f0f0f0', drawBorder: false };
+             }
+             if (chartOptions.scales.y1) {
+                 chartOptions.scales.y1.grid = { display: false, drawBorder: false };
+             }
+        }
+
+        const finalPlugins = {
+            legend: { 
+                position: 'bottom',
+                labels: { usePointStyle: true, padding: 20, font: { family: "'Noto Sans TC', sans-serif" } }
+            },
+            autocolors: { mode: 'data' },
+            datalabels: hideDataLabels ? { display: false } : smartDataLabels,
+            tooltip: {
+                backgroundColor: 'rgba(66, 85, 99, 0.9)',
+                padding: 10,
+                cornerRadius: 8,
+                titleFont: { size: 13 },
+                bodyFont: { size: 12 }
+            }
+        };
+
+        if (chartConfig.type === 'doughnut' && chartOptions.plugins && chartOptions.plugins.title) {
+            finalPlugins.title = chartOptions.plugins.title;
+        }
+
+        new Chart(canvas, {
+            type: chartConfig.type,
+            data: chartConfig.data,
+            options: {
+                ...chartOptions,
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: { 
+                        top: isStacked ? 10 : 25,
+                        right: isHorizontal ? 35 : 0 
+                    } 
+                },
+                plugins: finalPlugins
+            }
+        });
+    }
+
+    for (const sectionId in reportData) {
+      const section = reportData[sectionId];
+      if (section.components) {
+        section.components.forEach(component => {
+          if (component.type === 'chart') {
+            renderSingleChart(component);
+          }
+          if (component.type === 'dual_chart_block') {
+            component.charts.forEach(chart => {
+              renderSingleChart(chart);
+            });
+          }
+        });
+      }
+    }
+  });
+</script>
+</body>
+</html>
