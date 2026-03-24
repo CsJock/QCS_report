@@ -1,0 +1,13 @@
+{
+  "companies": [
+    {
+      "company_id": "profetaitaiwan"
+    }
+  ],
+  "template_file": "report_0108_benefits_peer_optimized.html",
+  "output_dir": null,
+  "end_month_override": "2026-02",
+  "run_date_tag": null,
+  "use_cache": true,
+  "force_rebuild": false
+}
